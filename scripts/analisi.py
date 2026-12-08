@@ -109,3 +109,63 @@ def resum_interpretacio(df_comp: pd.DataFrame, unitat_energia: str = "u", unitat
             f"{millor_estalvi['estalvi_vs_mai_%']:.2f}% amb '{millor_estalvi['estrategia']}'."
         )
     return linies
+
+
+def comparar_heterogeni_homogeni(
+    nodes_het: dict[str, dict[str, Any]],
+    nodes_hom: dict[str, dict[str, Any]],
+    tasques: list[dict[str, Any]],
+    M: int,
+    w: float,
+    estrategies: list[tuple[str, str, int]],
+) -> pd.DataFrame:
+    """Compara cada estratègia amb nodes heterogenis i homogenis (mateixa potència mitjana).
+
+    Retorna una fila per estratègia amb les mètriques de les dues configuracions
+    i la variació relativa (%) de l'heterogeni respecte de l'homogeni.
+    """
+    df_het, _ = comparar_estrategies(nodes_het, tasques, M=M, w=w, estrategies=estrategies)
+    df_hom, _ = comparar_estrategies(nodes_hom, tasques, M=M, w=w, estrategies=estrategies)
+    cols = ["E_exec", "E_total", "espera_mitjana", "objectiu"]
+    df = df_het[["estrategia"] + cols].merge(
+        df_hom[["estrategia"] + cols], on="estrategia", suffixes=("_het", "_hom")
+    )
+    for c in ["E_exec", "E_total", "objectiu"]:
+        df[f"var_{c}_%"] = (df[f"{c}_het"] / df[f"{c}_hom"] - 1.0) * 100.0
+    return df
+
+
+def estudiar_sensibilitat_parametres(
+    perfils: pd.DataFrame,
+    tasques: list[dict[str, Any]],
+    M: int,
+    w: float,
+    estrategies: list[tuple[str, str, int]],
+    base: dict[str, float],
+    variacions: dict[str, list[float]],
+    n_nodes: int = 12,
+) -> pd.DataFrame:
+    """Analitza la sensibilitat als paràmetres no observats a PM100.
+
+    Es varia un paràmetre cada vegada (`factor_idle`, `factor_e_on` o `tau`)
+    mantenint els altres al valor de `base`, es reconstrueixen els nodes
+    heterogenis i es tornen a comparar les estratègies.
+    """
+    from dades import construir_nodes_pm100_heterogenis
+
+    files = []
+    cache: dict[tuple[float, float, float], pd.DataFrame] = {}
+    for parametre, valors in variacions.items():
+        for valor in valors:
+            config = {**base, parametre: valor}
+            clau = (config["factor_idle"], config["factor_e_on"], config["tau"])
+            if clau not in cache:
+                nodes = construir_nodes_pm100_heterogenis(perfils, n_nodes=n_nodes, **config)
+                cache[clau], _ = comparar_estrategies(nodes, tasques, M=M, w=w, estrategies=estrategies)
+            df = cache[clau].copy()
+            df.insert(0, "valor", valor)
+            df.insert(0, "parametre", parametre)
+            df["T_k_s"] = config["factor_e_on"] / config["factor_idle"]
+            df["millor_objectiu"] = df["objectiu"] == df["objectiu"].min()
+            files.append(df)
+    return pd.concat(files, ignore_index=True)

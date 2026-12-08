@@ -1,3 +1,4 @@
 pandas
 pyarrow
 pulp==3.3.0
+matplotlib

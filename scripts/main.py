@@ -7,13 +7,24 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
+
 from analisi import (
     comparar_estrategies,
+    comparar_heterogeni_homogeni,
+    estudiar_sensibilitat_parametres,
     estudiar_sensibilitat_w,
     resum_interpretacio,
     taula_per_node,
 )
-from dades import DEFAULT_DATASET_PATH, carregar_dades_pm100, construir_nodes_pm100, resum_dades
+from dades import (
+    DEFAULT_DATASET_PATH,
+    carregar_dades_pm100,
+    construir_nodes_pm100_heterogenis,
+    homogeneitzar_nodes,
+    perfils_nodes_pm100,
+    resum_dades,
+)
 from decisio import decidir_assignacio_simultania, decidir_una_tasca, llindar_apagada
 from simulador import simular_online
 
@@ -76,6 +87,15 @@ def executar_proves() -> None:
     res_res = simular_online(nodes, tasques, M=2, w=6.0, politica="reserva", reserva=1)
     assert res_res["max_on_observat"] <= 2
 
+    # 6. Verificació de l'heterogeneïtat: amb dos nodes en repòs, la tasca va al de menor consum
+    nodes_het = {
+        "X": {"id": "X", "P_busy": 10.0, "P_idle": 5.0, "P_off": 0.0, "E_on": 15.0, "tau": 1.0, "sigma": "idle", "job": None, "f": None, "r": 0.0},
+        "Y": {"id": "Y", "P_busy": 6.0, "P_idle": 3.0, "P_off": 0.0, "E_on": 9.0, "tau": 1.0, "sigma": "idle", "job": None, "f": None, "r": 0.0},
+    }
+    assert decidir_una_tasca(nodes_het, {"id": "H1", "a": 0.0, "p": 4.0}, t=0.0, M=2, w=6.0) == ("idle", "Y")
+    res_het = simular_online(nodes_het, [{"id": "H1", "a": 0.0, "p": 4.0}], M=2, w=6.0, politica="immediata")
+    assert res_het["energia_exec"] == 6.0 * 4.0
+
     print("[OK] Totes les proves de verificació han passat correctament.")
 
 
@@ -88,7 +108,9 @@ def executar_analisi_exemple() -> None:
     print("AVALUACIÓ 1: Exemple numèric de l'Informe Inicial (Secció 6)")
     print("=" * 70)
 
-    res_llindar = simular_online(nodes, tasques, M=2, w=6.0, politica="llindar", verbose=True)
+    res_llindar = simular_online(
+        nodes, tasques, M=2, w=6.0, politica="llindar", verbose=True, registrar_intervals=True
+    )
     print("\nTraça d'esdeveniments (llindar T_k = 3):")
     for linia in res_llindar["trace"]:
         print(" ", linia)
@@ -109,6 +131,12 @@ def executar_analisi_exemple() -> None:
     for linia in resum_interpretacio(df_comp):
         print(" ", linia)
 
+    try:
+        from grafics import DEFAULT_FIGURES_PATH, generar_figures_exemple
+    except ImportError:
+        return
+    generar_figures_exemple(nodes, res_llindar, df_comp, carpeta=DEFAULT_FIGURES_PATH)
+
 
 def executar_analisi_pm100() -> None:
     """Executa l'avaluació comparativa i l'anàlisi de sensibilitat de w sobre PM100."""
@@ -119,20 +147,18 @@ def executar_analisi_pm100() -> None:
 
     tasques, df = carregar_dades_pm100(ruta, limit=300, max_run_time=1800)
     stats = resum_dades(df)
-    nodes = construir_nodes_pm100(df, n_nodes=12, factor_idle=0.35, tau=60.0, factor_e_on=40.0)
+    perfils = perfils_nodes_pm100(ruta, min_tasques=50)
+    nodes = construir_nodes_pm100_heterogenis(perfils, n_nodes=12, factor_idle=0.35, tau=60.0, factor_e_on=40.0)
     M = 10
     w_ref = 300.0
-    T_k_est = llindar_apagada(nodes["N0"], "llindar")
 
     print("\n" + "=" * 70)
-    print("AVALUACIÓ 2: Conjunt de dades real PM100 (tasques d'un sol node)")
+    print("AVALUACIÓ 2: Conjunt de dades real PM100 (tasques d'un sol node, nodes heterogenis)")
     print("=" * 70)
     print(
         f"Resum dades: {int(stats['n_tasques'])} tasques | "
         f"horitzó={stats['horitzo_arribades_s']/3600:.2f} h | "
-        f"durada mediana={stats['durada_mediana_s']:.1f} s | "
-        f"P_busy={nodes['N0']['P_busy']:.1f} W | P_idle={nodes['N0']['P_idle']:.1f} W | "
-        f"T_k={T_k_est:.1f} s"
+        f"durada mediana={stats['durada_mediana_s']:.1f} s"
     )
     print(
         f"Referència original PM100 (execució observada): "
@@ -140,13 +166,33 @@ def executar_analisi_pm100() -> None:
         f"espera mitjana observada={stats['espera_orig_mitjana_s']:.1f} s"
     )
 
+    print(
+        f"\nNodes simulats: {len(nodes)} nodes reals de PM100 triats per quantils de P_busy "
+        f"(d'entre {len(perfils)} nodes amb >= 50 tasques):"
+    )
+    df_nodes = pd.DataFrame(
+        [
+            {
+                "node": k,
+                "P_busy_W": n["P_busy"],
+                "P_idle_W": n["P_idle"],
+                "E_on_J": n["E_on"],
+                "tau_s": n["tau"],
+                "T_k_s": llindar_apagada({**n, "id": k}, "llindar"),
+                "estat_inicial": n["sigma"],
+            }
+            for k, n in nodes.items()
+        ]
+    )
+    print(df_nodes.round(1).to_string(index=False))
+
     estrategies = [
         ("Llindar equilibri", "llindar", 0),
         ("Apagada immediata", "immediata", 0),
         ("No apagar mai", "mai", 0),
         ("Reserva (R=2)", "reserva", 2),
     ]
-    df_comp, _ = comparar_estrategies(nodes, tasques, M=M, w=w_ref, estrategies=estrategies)
+    df_comp, resultats = comparar_estrategies(nodes, tasques, M=M, w=w_ref, estrategies=estrategies)
 
     cols_vista = [
         "estrategia",
@@ -180,8 +226,61 @@ def executar_analisi_pm100() -> None:
         .to_string(index=False)
     )
 
+    # Comparació heterogeni vs homogeni (mateixa potència mitjana)
+    nodes_hom = homogeneitzar_nodes(nodes)
+    df_hh = comparar_heterogeni_homogeni(nodes, nodes_hom, tasques, M=M, w=w_ref, estrategies=estrategies)
+    df_hh_J = df_hh.copy()
+    for c in ["E_exec_het", "E_exec_hom", "E_total_het", "E_total_hom", "objectiu_het", "objectiu_hom"]:
+        df_hh[c] = df_hh[c] / 1e6
+    n0 = next(iter(nodes_hom.values()))
+    print(
+        f"\nComparació nodes heterogenis vs homogenis (homogeni: P_busy={n0['P_busy']:.1f} W, "
+        f"P_idle={n0['P_idle']:.1f} W, E_on={n0['E_on']:.1f} J; energies en MJ, objectiu / 1e6):"
+    )
+    print(df_hh.round(3).to_string(index=False))
+
+    # Sensibilitat als paràmetres no observats a PM100
+    base = {"factor_idle": 0.35, "factor_e_on": 40.0, "tau": 60.0}
+    variacions = {
+        "factor_idle": [0.2, 0.35, 0.5],
+        "factor_e_on": [20.0, 40.0, 80.0],
+        "tau": [30.0, 60.0, 120.0],
+    }
+    df_par = estudiar_sensibilitat_parametres(
+        perfils, tasques, M=M, w=w_ref, estrategies=estrategies, base=base, variacions=variacions
+    )
+    df_par["E_MJ"] = df_par["E_total"] / 1e6
+    df_par["obj_1e6"] = df_par["objectiu"] / 1e6
+    print(
+        "\nAnàlisi de sensibilitat dels paràmetres estimats "
+        "(base: factor_idle=0.35, factor_e_on=40 s, tau=60 s; * = millor objectiu):"
+    )
+    df_par["millor"] = df_par["millor_objectiu"].map({True: "*", False: ""})
+    print(
+        df_par[["parametre", "valor", "T_k_s", "estrategia", "E_MJ", "espera_mitjana", "obj_1e6", "estalvi_vs_mai_%", "millor"]]
+        .round(2)
+        .to_string(index=False)
+    )
+
+    # Figures per a l'informe (requereix matplotlib)
+    try:
+        from grafics import DEFAULT_FIGURES_PATH, generar_figures_pm100
+    except ImportError:
+        print("\n[Avís] No s'ha trobat matplotlib; no es generen les figures (pip install -r requirements.txt).")
+        return
+    resultats_ocupacio = {k: resultats[k] for k in ["Llindar equilibri", "Apagada immediata", "No apagar mai"]}
+    rutes = generar_figures_pm100(
+        df_comp, resultats_ocupacio, df_sens, df_hh_J, df_par, nodes, M=M, carpeta=DEFAULT_FIGURES_PATH
+    )
+    print(f"\nFigures desades a {DEFAULT_FIGURES_PATH}:")
+    for r in rutes:
+        print("  -", r.name)
+
 
 if __name__ == "__main__":
+    import sys
+
+    sys.stdout.reconfigure(encoding="utf-8")
     executar_proves()
     executar_analisi_exemple()
     executar_analisi_pm100()

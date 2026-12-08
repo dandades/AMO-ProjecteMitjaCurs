@@ -1,0 +1,703 @@
+% =====================================================================
+%  AMO - Projecte Final de Curs. Informe Final (Grup 7)
+%  Compilar amb pdflatex (dues passades per a la taula de continguts).
+%  Les figures es llegeixen de la carpeta figures/ (generades per scripts/main.py).
+%  Logotip opcional: col·loqueu logo_uab.png al costat d'aquest fitxer.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Idioma i tipografia ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[catalan]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Pàgina ----------
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.6cm,right=2.6cm,headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% ---------- Matemàtiques, taules i figures ----------
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../../figures/}}
+\usepackage{float}
+\usepackage[font=small,labelfont={it},textfont={it},labelsep=colon]{caption}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\floatname{algorithm}{Algorisme}
+\usepackage{needspace}
+\usepackage{etoolbox}
+% Evita títols orfes al final de pàgina
+\pretocmd{\section}{\needspace{10\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{6\baselineskip}}{}{}
+
+% ---------- Colors, caixes i enllaços ----------
+\usepackage[table]{xcolor}
+\definecolor{uabverd}{HTML}{00843D}
+\definecolor{blaumodel}{HTML}{257DE0}
+\definecolor{grisclar}{HTML}{F4F6F8}
+\definecolor{grisfosc}{HTML}{666666}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blaumodel,citecolor=blaumodel}
+
+% Caixa per a resultats clau
+\newtcolorbox{resultat}[1][Resultat clau]{
+  enhanced, breakable, colback=uabverd!5, colframe=uabverd, boxrule=0pt,
+  leftrule=3pt, arc=0pt, outer arc=0pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\small, coltitle=uabverd, colbacktitle=uabverd!5,
+  title={#1}, attach title to upper={\par\smallskip}}
+% Caixa per a definicions i fórmules destacades
+\newtcolorbox{formula}{
+  enhanced, colback=grisclar, colframe=grisclar, arc=2pt, boxrule=0pt,
+  left=10pt, right=10pt, top=4pt, bottom=4pt}
+% Caixa per a hipòtesis i assumpcions
+\newtcolorbox{nota}[1][Nota]{
+  enhanced, breakable, colback=blaumodel!4, colframe=blaumodel, boxrule=0pt,
+  leftrule=3pt, arc=0pt, outer arc=0pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\small, coltitle=blaumodel, colbacktitle=blaumodel!4,
+  title={#1}, attach title to upper={\par\smallskip}}
+
+% ---------- Estil de títols ----------
+\titleformat{\section}{\Large\bfseries}{\color{uabverd}\thesection}{0.8em}{}[{\color{uabverd!60}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\large\bfseries}{\color{uabverd}\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+% ---------- Capçalera i peu ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{grisfosc}AMO}
+\fancyhead[C]{\small\color{grisfosc}Projecte Final de Curs. Informe final}
+\fancyhead[R]{\small\color{grisfosc}Grup 7}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Notació ----------
+\newcommand{\Pbusy}[1][k]{P_{#1}^{\text{busy}}}
+\newcommand{\Pidle}[1][k]{P_{#1}^{\text{idle}}}
+\newcommand{\Poff}[1][k]{P_{#1}^{\text{off}}}
+\newcommand{\Eon}[1][k]{E_{#1}^{\text{on}}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\arraystretch}{1.15}
+
+\begin{document}
+
+% =====================================================================
+%  PORTADA
+% =====================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{2.2cm}
+  {\color{grisfosc}Ajust de Models d'Optimització. Projecte Final de Curs\par}
+  \vspace{2.2cm}
+  {\fontsize{30}{36}\selectfont Informe Final:\par}
+  \vspace{0.35cm}
+  {\Large Model, implementació i resultats\par}
+  \vspace{1.6cm}
+  {\large \underline{Grup 7}: Programació de tasques eficients\\
+  en centres de dades per a l'estalvi energètic\par}
+  \vspace{1.8cm}
+  {\bfseries Autors\par}
+  \vspace{0.4cm}
+  Diogo Da Costa La Cabrita Teixeira, 1751533\\[4pt]
+  Saúl Marco Torres, 1752970\\[4pt]
+  Arnau Rosa Padrós, 1718293\\[4pt]
+  Daniel Sánchez Garay, 1745420\par
+  \vspace{1.4cm}
+  {\color{grisfosc}\itshape Grau en Enginyeria de Dades\par}
+  \vspace{0.3cm}
+  {\color{grisfosc}UAB, Curs 2026-27\par}
+  \vspace{1.6cm}
+  \IfFileExists{logo_uab.png}{\includegraphics[width=0.36\textwidth]{logo_uab.png}}{%
+    {\color{uabverd}\fontsize{34}{40}\selectfont\bfseries UAB\par}
+    {\color{uabverd}\large\bfseries Universitat Autònoma\\ de Barcelona\par}}
+  \vfill
+\end{titlepage}
+
+% =====================================================================
+%  RESUM I CONTINGUTS
+% =====================================================================
+\setcounter{page}{1}
+\section*{Resum}
+
+Aquest informe presenta el model \emph{online} basat en esdeveniments que hem desenvolupat per assignar tasques a nodes heterogenis d'un centre de dades i decidir quan cal encendre'ls o apagar-los. L'objectiu és minimitzar l'energia consumida (execució, repòs i arrencades) penalitzant alhora el temps d'espera de les tasques. El model s'ha implementat en Python: un simulador d'esdeveniments discrets, regles de decisió basades en costos i un problema de programació lineal entera binària per a les arribades simultànies, resolt amb PuLP i CBC.
+
+L'avaluació es fa en dues fases. Primer verifiquem que la implementació reprodueix exactament l'exemple numèric de l'informe inicial. Després apliquem el model a 300 tasques reals del conjunt de dades PM100 sobre 12 nodes reals del superordinador Marconi100. Les principals conclusions són:
+
+\begin{itemize}
+  \item Apagar els nodes que no treballen redueix l'energia total un \textbf{71--72\,\%} respecte de no apagar-los mai, a canvi d'una espera mitjana d'uns 70--100 segons més per tasca.
+  \item La regla de \textbf{llindar d'equilibri} obté el millor valor de la funció objectiu amb els paràmetres de referència, molt a prop de l'apagada immediata.
+  \item Explotar l'\textbf{heterogeneïtat} dels nodes estalvia un \textbf{13--18\,\%} d'energia respecte d'un conjunt homogeni de la mateixa potència mitjana.
+  \item Aquestes conclusions es mantenen quan variem els paràmetres que PM100 no proporciona i que hem hagut d'estimar.
+\end{itemize}
+
+\newpage
+{\hypersetup{linkcolor=black}\tableofcontents}
+\newpage
+% Numeració des de 0, com a l'informe inicial (les seccions 0-5 coincideixen)
+\setcounter{section}{-1}
+
+% =====================================================================
+\section{Conjunt de dades}
+% =====================================================================
+
+Per al desenvolupament i l'avaluació del model utilitzem \textbf{PM100}, publicat l'any 2023. Conté informació real sobre les tasques executades a \textbf{Marconi100}, un superordinador d'alt rendiment del CINECA (Itàlia) amb 980 nodes de computació gestionats mitjançant Slurm.
+
+El conjunt de dades conté 231.116 tasques executades entre maig i octubre de 2020, en un fitxer Parquet amb un registre per tasca. Les tasques es van seleccionar perquè utilitzaven els recursos de manera exclusiva, de manera que les mesures de potència es poden associar a cada tasca.
+
+\textit{Referència}: Antici, F., Seyedkazemi Ardebili, M., Bartolini, A. i Kiziltan, Z. (2023). \emph{PM100: A Job Power Consumption Dataset of a Large-Scale HPC System (v3)}. Zenodo. \url{https://doi.org/10.5281/zenodo.10127767}.
+
+\subsection{Mètriques d'interès}
+
+Les variables que fem servir són:
+
+\begin{itemize}
+  \item \textbf{Temps}: \code{submit\_time}, \code{start\_time} i \code{run\_time}, que permeten obtenir l'instant d'arribada, l'inici real i la durada de cada tasca.
+  \item \textbf{Recursos}: \code{num\_nodes\_alloc}, per seleccionar les tasques que ocupen un sol node, i \code{nodes}, que indica \emph{en quin node físic} s'ha executat.
+  \item \textbf{Potència}: \code{node\_power\_consumption}, sèrie de mesures de potència del node cada 20 segons.
+\end{itemize}
+
+A partir de la potència mitjana $\bar P_j$ i la durada $d_j$, l'energia observada de cada tasca i el seu temps d'espera al sistema original són:
+\begin{formula}
+\[
+E_j \approx \bar P_j \cdot d_j, \qquad W_j = s_j - a_j .
+\]
+\end{formula}
+
+\subsection{Preprocessament i hipòtesis sobre les dades}
+\label{sec:assumpcions}
+
+El model necessita una llista de nodes amb els seus paràmetres energètics i una seqüència de tasques $(a_i, p_i)$. PM100 no conté directament tots aquests paràmetres, de manera que hem fet les hipòtesis següents.
+
+\begin{nota}[Tasques]
+\begin{enumerate}[leftmargin=*]
+  \item Només es consideren tasques d'un sol node (\code{num\_nodes\_alloc} $=1$) amb durada positiva i potència registrada.
+  \item Es prenen les \textbf{300 primeres tasques} per ordre d'arribada amb \code{run\_time} $\le 1800$\,s, que cobreixen un horitzó de 25,3 hores. La durada mediana és de 228,5\,s.
+  \item $a_i$ és el temps transcorregut des de l'arribada de la primera tasca, en segons, i $p_i$ és la durada observada (\code{run\_time}).
+  \item La durada d'una tasca \textbf{no depèn del node} on s'executa: $p_{ik} = p_i$. Els nodes només es diferencien pel consum.
+  \item No es modelen prioritats, cues de Slurm ni requisits de CPU, GPU o memòria: qualsevol tasca es pot executar en qualsevol node.
+\end{enumerate}
+\end{nota}
+
+\begin{nota}[Nodes]
+\begin{enumerate}[leftmargin=*,resume]
+  \item Per a cada node físic, $\Pbusy$ és la \textbf{mediana de la potència mitjana} de les tasques d'un sol node que s'hi han executat. Només es consideren els nodes amb almenys 50 tasques (882 dels 936 nodes que apareixen a les dades).
+  \item Se simulen \textbf{12 nodes} triats uniformement entre els quantils de $\Pbusy$, de 518\,W a 1092\,W, perquè el conjunt representi tota la variabilitat observada.
+  \item PM100 no registra el consum en repòs ni el cost d'arrencada. Els estimem proporcionalment a cada node: $\Pidle = 0{,}35\,\Pbusy$, $\Eon = 40\,\text{s}\cdot\Pbusy$, $\Poff = 0$ i $\tau_k = 60$\,s. En conseqüència, el llindar d'apagada és el mateix per a tots els nodes: $T_k = 40/0{,}35 \approx 114{,}3$\,s. La secció~\ref{sec:sensibilitat} estudia com afecten aquestes suposicions.
+  \item A $t=0$, el node de menor consum és en repòs i la resta són apagats. Com a màxim hi pot haver $M = 10$ nodes encesos.
+\end{enumerate}
+\end{nota}
+
+Totes les magnituds s'expressen en unitats del SI: temps en segons, potència en watts i energia en joules (els resultats es mostren en MJ).
+
+% =====================================================================
+\section{Plantejament del problema}
+% =====================================================================
+
+Els centres de dades disposen de diversos nodes de computació que executen les tasques que els usuaris hi envien. Mantenir els nodes encesos permet executar les tasques amb poca espera, però consumeix energia quan no treballen. Apagar-los redueix aquest consum, però tornar-los a encendre requereix temps i energia.
+
+Volem decidir \textbf{a quin node s'assigna cada tasca} i \textbf{quan convé encendre o apagar cada node}, per reduir el consum energètic sense provocar esperes excessives. El problema és \emph{online}: les tasques arriben al llarg del temps i no es coneixen fins que arriben. Les decisions es prenen només amb l'estat actual del sistema i les tasques que ja han arribat.
+
+A diferència de l'informe inicial, en aquesta fase final hem treballat explícitament amb \textbf{nodes heterogenis}, cadascun amb el seu propi consum. Així, l'assignació no només afecta l'espera, sinó també l'energia d'execució.
+
+% =====================================================================
+\section{Hipòtesis del model}
+% =====================================================================
+
+\begin{itemize}
+  \item Cada node pot executar una única tasca alhora, que ocupa tots els seus recursos.
+  \item Una vegada iniciada, una tasca no es pot interrompre ni traslladar a un altre node.
+  \item La durada d'una tasca es coneix en el moment en què arriba al sistema.
+  \item Un node pot estar apagat (\emph{off}), arrencant (\emph{booting}), ocupat (\emph{busy}) o en repòs (\emph{idle}).
+  \item Hi ha un màxim de $M$ nodes simultàniament encesos, inclosos els que estan arrencant.
+  \item Les tasques poden esperar en una cua, i aquesta espera es penalitza perquè el model no ajorni indefinidament l'execució.
+\end{itemize}
+
+% =====================================================================
+\section{Paràmetres i notació}
+% =====================================================================
+
+Considerem un conjunt de $n$ nodes, indexats per $k = 1, \dots, n$, i una seqüència de tasques indexades per $i$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}p{2.2cm}p{11cm}@{}}
+\toprule
+\textit{Paràmetre} & \textit{Descripció} \\
+\midrule
+$\Pbusy$ & Potència del node $k$ mentre executa una tasca. \\
+$\Pidle$ & Potència del node $k$ quan està en repòs. \\
+$\Poff$ & Potència del node $k$ quan està apagat (aproximadament zero). \\
+$\Eon$ & Energia necessària per encendre el node $k$. \\
+$\tau_k$ & Temps d'arrencada del node $k$. \\
+$a_i$ & Instant d'arribada de la tasca $i$. \\
+$p_{ik}$ & Durada de la tasca $i$ si s'executa al node $k$ (a PM100, $p_{ik} = p_i$). \\
+$M$ & Nombre màxim de nodes encesos simultàniament. \\
+$w$ & Penalització per unitat de temps d'espera. \\
+\bottomrule
+\end{tabular}
+\caption{Paràmetres del model.}
+\end{table}
+
+Suposem que $\Poff < \Pidle < \Pbusy$. L'energia necessària per executar la tasca $i$ al node $k$ és $e_{ik} = \Pbusy\, p_{ik}$.
+
+% =====================================================================
+\section{Funció objectiu global}
+% =====================================================================
+
+Al final de la simulació mesurem, per a cada node $k$, el temps total d'execució ($T_k^{\text{busy}}$), el temps total en repòs ($T_k^{\text{idle}}$) i el nombre d'arrencades ($N_k^{\text{on}}$). Si $s_i$ és l'instant d'inici de la tasca $i$, el seu temps d'espera és $W_i = s_i - a_i$. La funció objectiu és:
+
+\begin{formula}
+\[
+\min \; \sum_{k=1}^{n} \Big( \Pbusy\, T_k^{\text{busy}} + \Pidle\, T_k^{\text{idle}} + \Eon\, N_k^{\text{on}} \Big) \;+\; w \sum_i W_i
+\]
+\end{formula}
+
+Els tres primers termes són l'energia d'execució, de repòs i d'arrencada; l'últim penalitza l'espera, i $w$ regula la importància relativa de l'espera respecte de l'energia. El consum en estat apagat es considera negligible. Les restriccions són que cada node executi com a màxim una tasca alhora, que $s_i \ge a_i$, que no hi hagi més de $M$ nodes encesos i que un node encès en l'instant $t$ no pugui començar una tasca abans de $t + \tau_k$.
+
+Si els nodes fossin idèntics, l'energia d'execució seria constant ($\sum_k \Pbusy T_k^{\text{busy}} = P^{\text{busy}} \sum_i p_i$) i l'optimització només podria actuar sobre el repòs, les arrencades i l'espera. Amb nodes heterogenis, \textbf{triar el node també modifica l'energia d'execució}, i això és precisament el que mesurem a la secció~\ref{sec:heterogeni}.
+
+% =====================================================================
+\section{Model \emph{online} basat en esdeveniments}
+% =====================================================================
+
+\subsection{Estat del sistema}
+
+En cada instant $t$, l'estat del node $k$ és
+\[
+\text{node}_k(t) = \big(\sigma_k(t),\, j_k(t),\, f_k(t),\, r_k(t)\big),
+\]
+on $\sigma_k(t)$ és l'estat del node, $j_k(t)$ la tasca que executa, $f_k(t)$ l'instant en què acabarà i $r_k(t)$ l'instant des del qual és en repòs. $Q_t$ és la cua de tasques sense node assignat, i
+\begin{gather*}
+R_t = \{k : \sigma_k(t) = \text{idle}\}, \qquad O_t = \{k : \sigma_k(t) = \text{off}\}, \\
+n_t^{\text{on}} = \big|\{k : \sigma_k(t) \in \{\text{busy}, \text{idle}, \text{booting}\}\}\big| \le M .
+\end{gather*}
+
+\textbf{El temps no es discretitza.} El rellotge avança directament d'un esdeveniment al següent: l'arribada d'una tasca, el final d'una tasca, el final d'una arrencada o una revisió d'apagada. Entre dos esdeveniments l'estat no canvia i cada node acumula l'energia del seu estat, $P \cdot \Delta t$. Això dona el mateix resultat que simular segon a segon amb molts menys càlculs.
+
+\subsection{Arribada d'una tasca}
+
+Quan arriba una tasca $i$ en l'instant $t$, es comparen tres alternatives:
+
+\begin{itemize}
+  \item \textbf{Node en repòs}: la tasca comença immediatament. \quad $c_i(k) = \Pbusy\, p_{ik}, \quad k \in R_t$.
+  \item \textbf{Arrencar un node apagat} (només si $n_t^{\text{on}} < M$): \quad $c_i(k) = \Eon + \Pbusy\, p_{ik} + w\, \tau_k, \quad k \in O_t$.
+  \item \textbf{Esperar a la cua} fins que s'alliberi el primer node ocupat $k^* = \arg\min_{k:\sigma_k(t)=\text{busy}} f_k(t)$:
+  \[ c_i(\text{queue}) = w\big(f_{k^*}(t) - t\big) + \Pbusy[k^*]\, p_{ik^*} . \]
+\end{itemize}
+
+Es tria l'alternativa factible de menor cost, $o_i^* = \arg\min_{o \in \mathcal{A}_t} c_i(o)$. Com que el cost d'execució depèn de $\Pbusy$, \textbf{a igualtat de condicions la tasca va al node més eficient}.
+
+\subsection{Assignació simultània de diverses tasques}
+
+Quan hi ha diverses tasques pendents en el mateix instant, es resol un problema de programació lineal entera binària. $x_{ik}=1$ si la tasca $i$ s'assigna al node $k$, i $q_i=1$ si continua a la cua:
+
+\begin{formula}
+\begin{align*}
+\min \quad & \sum_{i \in Q_t} \sum_{k \in R_t \cup O_t} c_i(k)\, x_{ik} + \sum_{i \in Q_t} c_i(\text{queue})\, q_i \\
+\text{s.a.} \quad & \textstyle\sum_{k \in R_t \cup O_t} x_{ik} + q_i = 1, && \forall i \in Q_t \quad \text{(assignada o a la cua)}\\
+& \textstyle\sum_{i \in Q_t} x_{ik} \le 1, && \forall k \in R_t \cup O_t \quad \text{(una tasca per node)}\\
+& \textstyle n_t^{\text{on}} + \sum_{i \in Q_t} \sum_{k \in O_t} x_{ik} \le M && \text{(límit de nodes encesos)}\\
+& x_{ik},\, q_i \in \{0,1\}
+\end{align*}
+\end{formula}
+
+El problema només considera les tasques pendents i els nodes disponibles en aquell instant, no la seqüència futura.
+
+\subsection{Finalització d'una tasca i arrencada}
+
+Quan un node acaba una tasca, si la cua no és buida executa la primera tasca de la cua (\textbf{criteri FIFO}). Si és buida, passa a repòs, es registra $r_k = t$ i es programa una revisió en $t + T_k$. Quan un node acaba d'arrencar, comença la tasca que tenia assignada.
+
+\subsection{Regla d'apagada}
+
+Definim el temps d'equilibri que iguala l'energia addicional del repòs amb la d'una arrencada (figura~\ref{fig:llindar}). El node s'apaga si continua en repòs quan es compleix:
+\begin{formula}
+\[
+T_k = \frac{\Eon}{\Pidle - \Poff} \approx \frac{\Eon}{\Pidle}, \qquad\qquad t - r_k(t) \ge T_k .
+\]
+\end{formula}
+
+Aquest criteri prové del problema de \emph{ski rental}: permet decidir sense conèixer quant durarà el repòs. La garantia clàssica d'un factor 2 correspon al problema simplificat de repòs i arrencada, no necessàriament a tota la funció objectiu. Comparem aquesta regla amb tres alternatives: \textbf{apagada immediata} ($T_k = 0$), \textbf{no apagar mai} ($T_k = \infty$) i \textbf{reserva}, que manté $R$ nodes en repòs i aplica el llindar a la resta.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{ex1_llindar_apagada.png}
+  \caption{Llindar d'apagada per a un node amb $P^{\text{idle}} = 5$ i $E^{\text{on}} = 15$. A partir de $T_k = 3$, mantenir el node en repòs costa més que tornar-lo a encendre.}
+  \label{fig:llindar}
+\end{figure}
+
+% =====================================================================
+\section{Implementació}
+% =====================================================================
+
+El model s'ha implementat en Python. El codi s'organitza en mòduls que corresponen a les parts del model:
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textit{Mòdul} & \textit{Contingut} \\
+\midrule
+\code{dades.py} & Càrrega i preprocessament de PM100; estimació dels paràmetres de cada node real i construcció dels conjunts de nodes heterogenis i homogenis. \\
+\code{decisio.py} & Costos $c_i(k)$ i $c_i(\text{queue})$, decisió per a una tasca (secció 5.2), MILP d'assignació simultània amb PuLP i CBC (5.3) i llindar d'apagada (5.5). \\
+\code{simulador.py} & Motor d'esdeveniments discrets amb una cua de prioritat (5.1 i 5.4) i càlcul de les mètriques de la funció objectiu. \\
+\code{analisi.py} & Comparació d'estratègies, nodes heterogenis vs homogenis i anàlisis de sensibilitat. \\
+\code{grafics.py} & Generació de les figures d'aquest informe. \\
+\code{main.py} & Proves de verificació i execució completa de l'avaluació. \\
+\bottomrule
+\end{tabularx}
+\caption{Organització del codi.}
+\end{table}
+
+\subsection{Motor d'esdeveniments}
+
+Els esdeveniments s'ordenen per instant en una cua de prioritat. Si en coincideixen diversos al mateix instant, es processen en aquest ordre: final d'arrencada, final de tasca, revisió d'apagada i arribada. D'aquesta manera, una tasca que arriba pot aprofitar un node que s'acaba d'alliberar en el mateix instant. Les arribades simultànies s'agrupen i es resolen amb el MILP.
+
+\begin{algorithm}[H]
+\caption{Simulació \emph{online} basada en esdeveniments}
+\begin{algorithmic}[1]
+\State Inserir les arribades de totes les tasques a la cua d'esdeveniments $\mathcal{E}$
+\While{$\mathcal{E} \neq \emptyset$}
+  \State $(t, \text{tipus}) \gets$ extreure el primer esdeveniment de $\mathcal{E}$
+  \State Acumular l'energia de cada node des de l'esdeveniment anterior: $E_k \mathrel{+}= P_k^{\sigma_k}\,\Delta t$
+  \If{tipus = arribada}
+    \State Afegir a $Q_t$ totes les tasques que arriben en $t$
+    \State Decidir per a $Q_t$: regla de cost (1 tasca) o MILP (diverses tasques)
+  \ElsIf{tipus = final d'arrencada}
+    \State Començar la tasca assignada al node
+  \ElsIf{tipus = final de tasca}
+    \If{$Q_t \neq \emptyset$} \State Assignar la primera tasca de la cua (FIFO)
+    \Else \State Passar a repòs, $r_k \gets t$, programar una revisió en $t + T_k$ \EndIf
+  \ElsIf{tipus = revisió d'apagada}
+    \If{el node continua en repòs i $t - r_k \ge T_k$} \State Apagar el node \EndIf
+  \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Verificació}
+
+Abans d'avaluar el model, \code{main.py} executa sis comprovacions automàtiques. Si alguna falla, el programa s'atura:
+
+\begin{enumerate}
+  \item El llindar val $T_k = 3$ per al node A de l'exemple, $0$ amb apagada immediata i $\infty$ si no s'apaga mai.
+  \item Quan arriba una tasca amb un node en repòs disponible, s'hi assigna directament.
+  \item Amb tres tasques simultànies i $M = 2$, el MILP n'assigna dues i deixa la tercera a la cua.
+  \item La simulació reprodueix \textbf{exactament} els resultats de l'informe inicial: energia 167 i objectiu 179 amb el llindar, i energia 148 i objectiu 166 amb l'apagada immediata.
+  \item Cap tasca comença abans d'arribar ($s_i \ge a_i$) i mai hi ha més de $M$ nodes encesos.
+  \item Amb dos nodes en repòs de consum diferent, la tasca va al més eficient i l'energia d'execució és $\Pbusy \cdot p_i$ d'aquest node.
+\end{enumerate}
+
+Totes les comprovacions es compleixen.
+
+% =====================================================================
+\section{Avaluació sobre l'exemple numèric}
+% =====================================================================
+
+Considerem l'exemple de l'informe inicial: tres nodes A, B i C, $M = 2$ i $w = 6$. Inicialment A és en repòs i B i C són apagats.
+
+\begin{table}[H]
+\centering
+\begin{minipage}{0.45\textwidth}
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Node & $P^{\text{busy}}$ & $P^{\text{idle}}$ & $E^{\text{on}}$ & $\tau$ \\
+\midrule
+A & 10 & 5 & 15 & 1 \\
+B & 8 & 4 & 12 & 1 \\
+C & 10 & 5 & 15 & 1 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\begin{minipage}{0.45\textwidth}
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Tasca & Arribada $a_i$ & Durada $p_i$ \\
+\midrule
+J1 & 0 & 4 \\
+J2 & 1 & 5 \\
+J3 & 3 & 2 \\
+J4 & 8 & 3 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Nodes i tasques de l'exemple numèric.}
+\end{table}
+
+Amb el llindar $T_k = 3$, el simulador genera la mateixa seqüència de decisions que vam calcular a mà a l'informe inicial (figura~\ref{fig:gantt}). J1 s'executa a A entre 0 i 4. En arribar J2, A està ocupat i surt més a compte arrencar B (que és més eficient que C) que esperar, de manera que J2 s'executa a B entre 2 i 7. J3 espera fins que A queda lliure i s'hi executa entre 4 i 6. J4 troba B en repòs i s'hi executa entre 8 i 11. A s'apaga a $t = 9$ i B a $t = 14$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{ex2_diagrama_temporal.png}
+  \caption{Diagrama temporal de l'exemple amb el llindar d'apagada, generat pel simulador.}
+  \label{fig:gantt}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Estratègia & $E_{\text{exec}}$ & $E_{\text{repòs}}$ & $E_{\text{arr}}$ & $E_{\text{total}}$ & $\sum W_i$ & Objectiu \\
+\midrule
+Llindar ($T_k=3$) & 124 & 31 & 12 & 167 & 2 & 179 \\
+\rowcolor{uabverd!8} Apagada immediata & 124 & 0 & 24 & 148 & 3 & \textbf{166} \\
+No apagar mai & 124 & 29 & 12 & 165 & 2 & 177 \\
+Reserva ($R = 1$) & 124 & 56 & 12 & 192 & 2 & 204 \\
+\bottomrule
+\end{tabular}
+\caption{Comparació d'estratègies sobre l'exemple numèric.}
+\label{tab:exemple}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{ex3_comparacio_estrategies.png}
+  \caption{Valor de la funció objectiu de cada estratègia a l'exemple numèric, separat en energia i penalització d'espera.}
+\end{figure}
+
+En aquesta seqüència tan curta, l'apagada immediata és la millor opció: els nodes queden en repòs pocs instants i la penalització d'una arrencada addicional és petita. La reserva és la pitjor, perquè manté un node en repòs que no es torna a fer servir. Com veurem, aquest resultat no es generalitza a una càrrega real.
+
+\begin{nota}[Efecte de l'horitzó]
+La simulació acaba en l'últim esdeveniment. Amb \emph{No apagar mai} no hi ha revisions d'apagada, de manera que la simulació s'atura a $t = 11$, quan acaba J4, i el repòs posterior no es comptabilitza. Per això el seu consum de repòs (29) és inferior al del llindar (31), tot i que en un sistema real el node continuaria encès. A PM100, amb 25 hores de simulació, aquest efecte és negligible.
+\end{nota}
+
+% =====================================================================
+\section{Avaluació sobre PM100}
+% =====================================================================
+
+\subsection{Configuració}
+
+Simulem les 300 tasques seleccionades sobre els 12 nodes reals de la taula~\ref{tab:nodes}, amb $M = 10$ i $w = 300$, és a dir, cada segon d'espera es penalitza com 300\,J. Els dos nodes amb més consum (N45 i N679) no es fan servir mai: el model sempre prefereix arrencar un node més eficient, i quan els 10 més eficients ja estan encesos s'ha arribat al límit de $M$.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{\hspace{18pt}}lrrrrr@{}}
+\toprule
+Node & $P^{\text{busy}}$ & $P^{\text{idle}}$ & $E^{\text{on}}$ & $\tau$ & & Node & $P^{\text{busy}}$ & $P^{\text{idle}}$ & $E^{\text{on}}$ & $\tau$ & \\
+ & (W) & (W) & (kJ) & (s) & & & (W) & (W) & (kJ) & (s) & \\
+\midrule
+N106 & 518,2 & 181,4 & 20,7 & 60 & & N132 & 627,4 & 219,6 & 25,1 & 60 & \\
+N927 & 537,5 & 188,1 & 21,5 & 60 & & N281 & 648,3 & 226,9 & 25,9 & 60 & \\
+N874 & 550,0 & 192,5 & 22,0 & 60 & & N263 & 674,1 & 235,9 & 27,0 & 60 & \\
+N862 & 570,0 & 199,5 & 22,8 & 60 & & N164 & 700,7 & 245,2 & 28,0 & 60 & \\
+N833 & 600,0 & 210,0 & 24,0 & 60 & & N99  & 740,0 & 259,0 & 29,6 & 60 & \\
+     &       &       &      &    & & N45  & 787,3 & 275,6 & 31,5 & 60 & \\
+     &       &       &      &    & & N679 & 1092,5 & 382,4 & 43,7 & 60 & \\
+\bottomrule
+\end{tabular}
+\caption{Paràmetres dels 12 nodes reals simulats, ordenats per $P^{\text{busy}}$. N106 comença en repòs i la resta apagats. Per a tots, $T_k \approx 114{,}3$\,s.}
+\label{tab:nodes}
+\end{table}
+
+\subsection{Comparació d'estratègies d'apagada}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Estratègia & $E_{\text{exec}}$ & $E_{\text{repòs}}$ & $E_{\text{arr}}$ & $E_{\text{total}}$ & Arrenc. & $\bar W$ (s) & Objectiu \\
+ & (MJ) & (MJ) & (MJ) & (MJ) & & & ($\times10^6$) \\
+\midrule
+\rowcolor{uabverd!8} Llindar d'equilibri & 52,53 & 3,05 & 2,55 & 58,13 & 117 & 236,5 & \textbf{79,41} \\
+Apagada immediata & 52,58 & 0,00 & 3,27 & \textbf{55,85} & 150 & 266,3 & 79,82 \\
+No apagar mai & 52,74 & 146,37 & 0,23 & 199,33 & 9 & \textbf{164,5} & 214,14 \\
+Reserva ($R=2$) & 53,15 & 30,44 & 1,00 & 84,58 & 43 & 192,8 & 101,94 \\
+\bottomrule
+\end{tabular}
+\caption{Resultats de les quatre estratègies sobre PM100 ($M = 10$, $w = 300$). $\bar W$ és l'espera mitjana per tasca.}
+\label{tab:pm100}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig1_energia_per_estrategia.png}
+  \caption{Energia total de cada estratègia, separada en execució, repòs i arrencades.}
+  \label{fig:energia}
+\end{figure}
+
+L'energia d'execució és pràcticament igual en les quatre estratègies (52,5--53,2\,MJ): totes executen les mateixes tasques i prioritzen els mateixos nodes eficients. La diferència ve gairebé tota del \textbf{consum en repòs} (figura~\ref{fig:energia}). Si no s'apaga mai cap node, el repòs representa 146\,MJ, el 73\,\% del total, perquè els nodes es queden encesos durant hores sense treballar (figura~\ref{fig:ocupacio}).
+
+\begin{resultat}
+Apagar els nodes inactius redueix l'energia total un \textbf{70,8\,\%} amb el llindar d'equilibri i un \textbf{72,0\,\%} amb l'apagada immediata, respecte de no apagar mai. El llindar obté el \textbf{millor valor objectiu} (79,41) perquè, amb 33 arrencades menys que l'apagada immediata, redueix l'espera mitjana en 30\,s a canvi de només 2,3\,MJ més.
+\end{resultat}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig5_ocupacio_nodes.png}
+  \caption{Nombre de nodes ocupats, en repòs i arrencant al llarg de les 25 hores simulades per a tres estratègies.}
+  \label{fig:ocupacio}
+\end{figure}
+
+La figura~\ref{fig:ocupacio} mostra el funcionament de cada regla. Amb el llindar, els nodes es mantenen en repòs uns minuts després de cada tasca i s'apaguen si no arriba feina. Amb l'apagada immediata, no hi ha repòs, però cada nova tasca requereix una arrencada. Si no s'apaga mai cap node, a partir de la tercera hora hi ha 9 nodes encesos permanentment, la majoria en repòs. La càrrega no és uniforme: hi ha moments sense activitat i una ràfega cap a la hora 25 en què s'arriba al límit de $M = 10$ nodes. Aquesta ràfega també explica que, fins i tot sense apagar cap node, hi hagi tasques que han d'esperar.
+
+\subsection{Efecte de la penalització d'espera \texorpdfstring{$w$}{w}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig2_sensibilitat_w.png}
+  \caption{Energia total i espera mitjana de cada estratègia per a $w = 50$, $300$ i $1000$.}
+  \label{fig:w}
+\end{figure}
+
+El paràmetre $w$ determina si, quan no hi ha cap node en repòs, convé més arrencar-ne un o esperar. Amb $w = 50$ l'espera és barata, el model prefereix esperar i l'espera mitjana supera els 1300\,s amb el llindar i l'apagada immediata. Amb $w = 300$ baixa a uns 235--270\,s, i amb $w = 1000$, a uns 170--185\,s. En canvi, l'energia del llindar i de l'apagada immediata gairebé no canvia (figura~\ref{fig:w}): de 55,5 a 60,0\,MJ i de 54,7 a 56,8\,MJ, respectivament. Reduir l'espera és, doncs, relativament barat en energia.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$w$ & Millor estratègia & Objectiu ($\times 10^6$) & Segona millor \\
+\midrule
+50 & Apagada immediata & 75,23 & Llindar (77,61) \\
+300 & Llindar d'equilibri & 79,41 & Apagada immediata (79,82) \\
+1000 & Llindar d'equilibri & 110,96 & Apagada immediata (111,99) \\
+\bottomrule
+\end{tabular}
+\caption{Millor estratègia segons $w$.}
+\end{table}
+
+Quan l'espera pesa poc, l'apagada immediata és lleugerament millor. Quan l'espera és important, el llindar guanya perquè manté un node disponible uns minuts i evita arrencades.
+
+\subsection{Nodes heterogenis vs nodes homogenis}
+\label{sec:heterogeni}
+
+Per mesurar el valor de l'heterogeneïtat, repetim la simulació amb 12 nodes \textbf{homogenis} que tenen els paràmetres mitjans dels nodes heterogenis ($P^{\text{busy}} = 670{,}5$\,W, $P^{\text{idle}} = 234{,}7$\,W i $E^{\text{on}} = 26{,}8$\,kJ). Els dos conjunts tenen la mateixa potència mitjana; l'única diferència és que, en el primer, el model pot triar.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig3_heterogeni_vs_homogeni.png}
+  \caption{Energia total amb nodes heterogenis i homogenis. Sota cada grup, la variació dels heterogenis respecte dels homogenis.}
+  \label{fig:hethom}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$E_{\text{total}}$ (MJ)} & \multicolumn{2}{c}{$\bar W$ (s)} & \multicolumn{2}{c}{Variació (\%)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Estratègia & Het. & Hom. & Het. & Hom. & Energia & Objectiu \\
+\midrule
+Llindar d'equilibri & 58,13 & 71,02 & 236,5 & 186,5 & $-18{,}2$ & $-9{,}6$ \\
+Apagada immediata & 55,85 & 67,58 & 266,3 & 239,9 & $-17{,}4$ & $-10{,}5$ \\
+No apagar mai & 199,33 & 242,96 & 164,5 & 106,9 & $-18{,}0$ & $-15{,}2$ \\
+Reserva ($R=2$) & 84,58 & 97,02 & 192,8 & 193,4 & $-12{,}8$ & $-10{,}9$ \\
+\bottomrule
+\end{tabular}
+\caption{Comparació entre nodes heterogenis i homogenis amb la mateixa potència mitjana ($w = 300$).}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig6_us_per_node.png}
+  \caption{Hores d'execució de cada node amb el llindar d'equilibri, ordenats de menor a major $P^{\text{busy}}$.}
+  \label{fig:usnode}
+\end{figure}
+
+\begin{resultat}
+Amb nodes heterogenis, el model consumeix un \textbf{13--18\,\%} menys d'energia i millora l'objectiu un \textbf{10--15\,\%} en totes les estratègies. La figura~\ref{fig:usnode} mostra el motiu: el node més eficient (N106, 518\,W) treballa 8,5 hores, mentre que els nodes de més de 640\,W només en treballen 0,5 o no s'arriben a fer servir.
+\end{resultat}
+
+El preu d'aquest estalvi és una espera una mica més alta en la majoria d'estratègies: de vegades surt més a compte esperar que s'alliberi un node eficient que encendre'n un de car. Part de l'estalvi també ve del fet que els dos nodes més cars no s'arriben a encendre mai. Aquest resultat confirma que el disseny amb nodes heterogenis no és només més realista, sinó que obre un marge d'optimització que no existeix amb nodes idèntics.
+
+\subsection{Sensibilitat als paràmetres estimats}
+\label{sec:sensibilitat}
+
+$P^{\text{idle}}$, $E^{\text{on}}$ i $\tau$ no surten de PM100, sinó que són suposicions nostres. Per comprovar si les conclusions en depenen, variem cada paràmetre per separat i mantenim els altres al valor base ($P^{\text{idle}}/P^{\text{busy}} = 0{,}35$, $E^{\text{on}}/P^{\text{busy}} = 40$\,s i $\tau = 60$\,s).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_sensibilitat_parametres.png}
+  \caption{Valor objectiu de cada estratègia en variar els paràmetres estimats. Les línies del llindar i de l'apagada immediata gairebé coincideixen.}
+  \label{fig:sensibilitat}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llccl@{}}
+\toprule
+Paràmetre & Valor & $T_k$ (s) & Millor estratègia & Objectiu ($\times 10^6$) \\
+\midrule
+\multirow{3}{*}{$P^{\text{idle}}/P^{\text{busy}}$} & 0,20 & 200,0 & Apagada immediata & 79,82 \\
+ & 0,35 & 114,3 & Llindar d'equilibri & 79,41 \\
+ & 0,50 & 80,0 & Apagada immediata & 79,82 \\
+\midrule
+\multirow{3}{*}{$E^{\text{on}}/P^{\text{busy}}$ (s)} & 20 & 57,1 & Apagada immediata & 73,33 \\
+ & 40 & 114,3 & Llindar d'equilibri & 79,41 \\
+ & 80 & 228,6 & Apagada immediata & 91,72 \\
+\midrule
+\multirow{3}{*}{$\tau$ (s)} & 30 & 114,3 & Llindar d'equilibri & 77,25 \\
+ & 60 & 114,3 & Llindar d'equilibri & 79,41 \\
+ & 120 & 114,3 & Llindar d'equilibri & 85,62 \\
+\bottomrule
+\end{tabular}
+\caption{Estratègia amb el millor valor objectiu per a cada configuració ($w = 300$).}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Les conclusions principals són robustes.} En totes les configuracions, el llindar i l'apagada immediata són les dues millors estratègies, amb una diferència de com a molt un 6\,\% en l'objectiu. \emph{No apagar mai} és sempre la pitjor i consumeix entre 2,4 i 4,7 vegades més energia que l'apagada immediata.
+  \item \textbf{Quina de les dues guanya depèn dels paràmetres.} Amb els valors base i amb qualsevol $\tau$ guanya el llindar. Si el repòs o l'arrencada són més barats o més cars, guanya l'apagada immediata, sempre per un marge petit.
+  \item \textbf{$\tau$ afecta sobretot l'espera}: com més llarga és l'arrencada, més esperen les tasques, però l'energia gairebé no canvia.
+  \item \textbf{L'estalvi d'apagar creix amb el consum en repòs}: amb l'apagada immediata passa del 59\,\% ($P^{\text{idle}} = 0{,}2\,P^{\text{busy}}$) al 79\,\% ($0{,}5\,P^{\text{busy}}$).
+\end{itemize}
+
+% =====================================================================
+\section{Discussió i limitacions}
+% =====================================================================
+
+Els resultats s'han d'interpretar tenint en compte les simplificacions del model i de les dades:
+
+\begin{itemize}
+  \item \textbf{Paràmetres estimats.} $P^{\text{idle}}$, $E^{\text{on}}$ i $\tau$ no s'han mesurat. L'anàlisi de sensibilitat mostra que les conclusions qualitatives es mantenen, però els valors absoluts d'estalvi depenen d'aquestes estimacions. Com que les hem fet proporcionals a $P^{\text{busy}}$, tots els nodes tenen el mateix llindar $T_k$; amb mesures reals, cada node tindria el seu.
+  \item \textbf{Potència del node i de la tasca.} La $P^{\text{busy}}$ de cada node s'estima a partir de les tasques que hi han passat, de manera que barreja l'efecte del maquinari amb el del tipus de feina. Un node que ha executat tasques més pesades surt amb més consum.
+  \item \textbf{Durada coneguda i independent del node.} Suposem que la durada es coneix quan arriba la tasca i que és la mateixa en qualsevol node. En un sistema real, la durada és una estimació de l'usuari i pot variar segons el maquinari.
+  \item \textbf{Una sola mostra.} Els resultats corresponen a una finestra de 300 tasques. Caldria repetir l'experiment amb altres períodes per obtenir intervals de confiança.
+  \item \textbf{Decisions locals.} El cost d'esperar a la cua només considera el primer node que s'allibera, i el MILP només optimitza les tasques pendents en aquell instant; cap de les dues decisions té en compte les arribades futures.
+  \item \textbf{Horitzó de simulació.} La simulació acaba amb l'últim esdeveniment, de manera que el repòs posterior dels nodes que no s'apaguen no es comptabilitza. A PM100, l'efecte és negligible.
+  \item \textbf{Comparació amb el sistema real.} L'energia observada a PM100 per a aquestes tasques és de 70,75\,MJ, amb una espera mitjana de 150\,s. No és comparable directament amb la simulació: Marconi100 tenia molts més nodes i altres tasques en execució, i la potència observada de cada tasca no correspon a la del node que li assigna el nostre model.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusions}
+% =====================================================================
+
+Hem desenvolupat i implementat un model \emph{online} basat en esdeveniments per programar tasques en un centre de dades amb nodes heterogenis. El model combina regles de cost per a cada arribada, un MILP binari per a les arribades simultànies i una regla d'apagada inspirada en el \emph{ski rental}. La implementació reprodueix exactament l'exemple de l'informe inicial i s'ha aplicat a dades reals de PM100.
+
+\begin{resultat}[Conclusions principals]
+\begin{enumerate}[leftmargin=*]
+  \item El consum en repòs és el factor decisiu: \textbf{apagar els nodes inactius estalvia més del 70\,\%} de l'energia respecte de mantenir-los encesos.
+  \item El \textbf{llindar d'equilibri} $T_k = E_k^{\text{on}}/P_k^{\text{idle}}$ és la regla més equilibrada: amb els paràmetres de referència obté el millor objectiu i fa menys arrencades i menys espera que l'apagada immediata. Quan l'espera pesa poc, l'apagada immediata és lleugerament millor.
+  \item \textbf{Aprofitar l'heterogeneïtat} dels nodes, enviant les tasques als més eficients, estalvia un 13--18\,\% d'energia addicional.
+  \item Aquestes conclusions es mantenen quan variem els paràmetres que no hem pogut mesurar.
+\end{enumerate}
+\end{resultat}
+
+Com a treball futur proposem: estimar $P^{\text{idle}}$ i $E^{\text{on}}$ amb mesures reals; repetir l'avaluació en diverses finestres temporals; permetre que la durada depengui del node; i estudiar regles que tinguin en compte una predicció de les arribades futures, per exemple ajustant el llindar segons l'hora del dia.
+
+% =====================================================================
+\section*{Referències}
+\addcontentsline{toc}{section}{Referències}
+% =====================================================================
+
+\begin{enumerate}[label={[\arabic*]},leftmargin=*]
+  \item Antici, F., Seyedkazemi Ardebili, M., Bartolini, A. i Kiziltan, Z. (2023). \emph{PM100: A Job Power Consumption Dataset of a Large-Scale HPC System (v3)}. Zenodo. \url{https://doi.org/10.5281/zenodo.10127767}.
+  \item Karlin, A. R., Manasse, M. S., Rudolph, L. i Sleator, D. D. (1988). Competitive snoopy caching. \emph{Algorithmica}, 3, 79--119. (Origen de l'anàlisi competitiva del problema de \emph{ski rental}.)
+  \item Mitchell, S., O'Sullivan, M. i Dunning, I. (2011). \emph{PuLP: A Linear Programming Toolkit for Python}. The University of Auckland.
+\end{enumerate}
+
+\end{document}

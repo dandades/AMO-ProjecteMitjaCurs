@@ -24,10 +24,13 @@ def simular_online(
     politica: str = "llindar",
     reserva: int = 0,
     verbose: bool = False,
+    registrar_intervals: bool = False,
 ) -> dict[str, Any]:
     """Executa la simulació online del centre de dades basada en esdeveniments.
 
     Retorna les mètriques globals i per node necessàries per a l'avaluació (Secció 4 i 6).
+    Si `registrar_intervals` és cert, també retorna a `intervals` els trams
+    (node, inici, fi, estat, tasca) de cada node, útils per dibuixar diagrames temporals.
     """
     nodes = {k: {**v, "id": k, "P_off": v.get("P_off", 0.0)} for k, v in nodes_init.items()}
     T_busy = {k: 0.0 for k in nodes}
@@ -46,6 +49,8 @@ def simular_online(
     t_anterior = 0.0
     max_on_observat = sum(n["sigma"] in ("busy", "idle", "booting") for n in nodes.values())
     max_cua_observada = 0
+    ocupacio: list[tuple[float, int, int, int, int]] = []  # (t, busy, idle, booting, cua)
+    intervals: list[list[Any]] = []  # [node, inici, fi, estat, tasca]
 
     def acumular_energia(t: float) -> None:
         nonlocal t_anterior
@@ -63,6 +68,13 @@ def simular_online(
                 T_boot[k] += dt
             elif n["sigma"] == "off" and n["P_off"] > 0:
                 E_off[k] += n["P_off"] * dt
+            if registrar_intervals:
+                tasca_id = n["job"]["id"] if n["job"] is not None else None
+                ultim = next((iv for iv in reversed(intervals) if iv[0] == k), None)
+                if ultim is not None and ultim[2] == t_anterior and ultim[3] == n["sigma"] and ultim[4] == tasca_id:
+                    ultim[2] = t
+                else:
+                    intervals.append([k, t_anterior, t, n["sigma"], tasca_id])
         t_anterior = t
 
     events: list[tuple[float, int, int, str, Any]] = []
@@ -189,6 +201,8 @@ def simular_online(
         n_on_actual = sum(n["sigma"] in ("busy", "idle", "booting") for n in nodes.values())
         max_on_observat = max(max_on_observat, n_on_actual)
         max_cua_observada = max(max_cua_observada, len(cua))
+        estats = [n["sigma"] for n in nodes.values()]
+        ocupacio.append((t, estats.count("busy"), estats.count("idle"), estats.count("booting"), len(cua)))
 
     energia_per_node = {k: E_busy[k] + E_idle[k] + E_boot[k] for k in nodes}
     energia_exec = sum(E_busy.values())
@@ -222,4 +236,6 @@ def simular_online(
         "max_on_observat": max_on_observat,
         "max_cua_observada": max_cua_observada,
         "trace": trace or [],
+        "ocupacio": ocupacio,
+        "intervals": [tuple(iv) for iv in intervals],
     }
