@@ -73,10 +73,9 @@ Projecte/
 ├── dataset/
 │   └── job_table.parquet        # Conjunt de dades PM100 (no inclòs al control de versions)
 ├── documents/
-│   ├── _AMO__Informe_Inicial.pdf
-│   └── informe_final/
-│       ├── informe_final.tex    # Informe final (LaTeX)
-│       └── figures/             # Còpia de les figures per compilar l'informe
+│   ├── informe_inicial.pdf      # Informe inicial
+│   ├── informe_final.pdf        # Informe final (LaTeX compilat, amb totes les figures)
+│   └── presentacio_final.pdf    # Presentació de l'exposició final
 ├── figures/                     # Figures de l'avaluació sobre PM100 (generades per main.py)
 ├── notebooks/
 │   └── model_datacenter.ipynb   # Formulació matemàtica i exemple executable
