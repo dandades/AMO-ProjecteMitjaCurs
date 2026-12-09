@@ -122,25 +122,3 @@ python scripts/main.py
 Si `dataset/job_table.parquet` no és present, l'script executa igualment totes les proves unitàries i l'avaluació de l'exemple numèric de l'informe inicial.
 
 L'execució completa tarda uns 2 minuts. En acabar, desa les figures de l'avaluació sobre PM100 a `figures/` (si `matplotlib` no està instal·lat, les omet i mostra un avís).
-
----
-
-## Informe final
-
-L'informe final és a `documents/informe_final/informe_final.tex`, i el PDF compilat és `informe_final.pdf` a la mateixa carpeta. Es pot compilar amb [Tectonic](https://tectonic-typesetting.github.io/) (des de `documents/informe_final/`, `tectonic -X compile informe_final.tex`), amb `pdflatex` (dues passades, per a la taula de continguts) o pujant la carpeta `informe_final/` a Overleaf. Si `main.py` regenera les figures, cal tornar-les a copiar a `documents/informe_final/figures/`. El logotip de la portada és opcional: si hi ha un fitxer `logo_uab.png` al costat del `.tex`, s'utilitza.
-
----
-
-## Figures
-
-| Fitxer | Què mostra |
-|---|---|
-| `ex1_llindar_apagada.png` | Exemple numèric: llindar d'apagada com a creuament entre l'energia de repòs i el cost d'arrencada |
-| `ex2_diagrama_temporal.png` | Exemple numèric: estat de cada node i tasques executades al llarg del temps |
-| `ex3_comparacio_estrategies.png` | Exemple numèric: valor objectiu de cada estratègia (energia + penalització d'espera) |
-| `fig1_energia_per_estrategia.png` | Energia total de cada estratègia d'apagada, separada en execució, repòs i arrencades |
-| `fig2_sensibilitat_w.png` | Energia total i espera mitjana de cada estratègia per a $`w`$ = 50, 300 i 1000 |
-| `fig3_heterogeni_vs_homogeni.png` | Energia amb els 12 nodes heterogenis i amb 12 nodes homogenis de la mateixa potència mitjana |
-| `fig4_sensibilitat_parametres.png` | Valor objectiu de cada estratègia en variar `factor_idle`, `factor_e_on` i $`\tau`$ |
-| `fig5_ocupacio_nodes.png` | Nodes ocupats, en repòs i arrencant al llarg del temps per a tres estratègies |
-| `fig6_us_per_node.png` | Hores d'execució de cada node, ordenats per $`P_k^{\text{busy}}`$ |
